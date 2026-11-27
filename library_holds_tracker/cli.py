@@ -3,7 +3,7 @@
 Tracks holds, due dates, and loans with local JSON storage and CSV export.
 """
 
-from .models import Hold
+from .models import Hold, Loan
 from .storage import Storage
 
 
@@ -25,9 +25,14 @@ def main():
     add_p.add_argument("title", help="Book title")
     add_p.add_argument("due", help="Hold pickup deadline (YYYY-MM-DD)")
 
+    # add loan command
+    add_loan_p = sub.add_parser("add-loan", help="Add a new loan")
+    add_loan_p.add_argument("title", help="Book title")
+    add_loan_p.add_argument("due", help="Loan due date (YYYY-MM-DD)")
+
     # remove command
-    rem_p = sub.add_parser("remove", help="Remove a hold by index")
-    rem_p.add_argument("index", type=int, help="Index of hold to remove")
+    rem_p = sub.add_parser("remove", help="Remove a hold or loan by index")
+    rem_p.add_argument("index", type=int, help="Index of item to remove")
 
     # export command
     exp_p = sub.add_parser("export", help="Export data to CSV")
@@ -47,7 +52,7 @@ def main():
             print(json.dumps(data, indent=2))
         else:
             for i, item in enumerate(data):
-                print(f"{i}: {item['title']} - {item['due']} ({item['status']})")
+                print(f"{i}: {item['title']} - {item['due']} ({item['status']}) [{item['type']}]")
 
     elif args.command == "add":
         hold = Hold(args.title, args.due)
@@ -56,6 +61,13 @@ def main():
         storage.save(data)
         print(f"Hold added: {args.title} (due {args.due})")
 
+    elif args.command == "add-loan":
+        loan = Loan(args.title, args.due)
+        data = storage.load()
+        data.append(loan.to_dict())
+        storage.save(data)
+        print(f"Loan added: {args.title} (due {args.due})")
+
     elif args.command == "remove":
         data = storage.load()
         if args.index < 0 or args.index >= len(data):
@@ -63,13 +75,13 @@ def main():
             sys.exit(1)
         removed = data.pop(args.index)
         storage.save(data)
-        print(f"Removed hold: {removed['title']}")
+        print(f"Removed {removed['type']}: {removed['title']}")
 
     elif args.command == "export":
         data = storage.load()
         import csv
         with open(args.file, "w", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=["title", "due", "status"])
+            writer = csv.DictWriter(f, fieldnames=["type", "title", "due", "status"])
             writer.writeheader()
             for row in data:
                 writer.writerow(row)

@@ -5,37 +5,47 @@
 A local-first Python CLI for library patrons to track holds, due dates, and loans.
 Data is stored locally as JSON — no keys, no internet required.
 
+Built by **Asdale Dynamics, LLC** — beginner-friendly tools you can trust.
+
 ### Files created
 
 | File | Purpose |
 |------|---------|
 | `idea.md` | Step 0 problem statement with VERDICT: BUILD |
-| `library_holds_tracker/cli.py` | Main CLI entry point (add, list, remove, export commands) |
-| `library_holds_tracker/models.py` | Hold data model with due date parsing and status logic |
-| `library_holds_tracker/storage.py` | Local JSON storage (no keys, no internet) |
 | `library_holds_tracker/__init__.py` | Package marker |
-| `tests/test_date_logic.py` | 9 unit tests for date/status logic |
+| `library_holds_tracker/__main__.py` | Entry point for `python3 -m library_holds_tracker` |
+| `library_holds_tracker/cli.py` | Main CLI: add, add-loan, list, remove, export commands |
+| `library_holds_tracker/models.py` | Hold and Loan data models with due date/status logic |
+| `library_holds_tracker/storage.py` | Local JSON storage (no keys, no internet) |
+| `tests/test_date_logic.py` | 18 unit tests for Hold and Loan date/status logic |
 | `README.md` | Usage instructions with copy-paste commands |
 | `LICENSE` | MIT License, Copyright (c) 2026 Asdale Dynamics, LLC |
 | `.gitignore` | Python standard exclusions |
+| `STATUS.md` | This file |
 
 ## How to run it
 
 ```bash
 # From the project directory
-python3 -m library_holds_tracker.cli list
+python3 -m library_holds_tracker list
 
 # Add a hold with pickup deadline
-python3 -m library_holds_tracker.cli add "Book Title" 2027-02-15
+python3 -m library_holds_tracker add "Book Title" 2027-02-15
 
-# List all holds with status
-python3 -m library_holds_tracker.cli list
+# Add a loan (already checked out)
+python3 -m library_holds_tracker add-loan "Book Title" 2027-03-01
 
-# Remove a hold by index
-python3 -m library_holds_tracker.cli remove 0
+# List all holds and loans with status
+python3 -m library_holds_tracker list
 
-# Export all holds to CSV
-python3 -m library_holds_tracker.cli export holds.csv
+# Remove an item by index
+python3 -m library_holds_tracker remove 0
+
+# Export all to CSV
+python3 -m library_holds_tracker export holds.csv
+
+# List as JSON
+python3 -m library_holds_tracker list --json
 
 # Run tests
 python3 -m unittest tests.test_date_logic -v
@@ -43,22 +53,26 @@ python3 -m unittest tests.test_date_logic -v
 
 ## Verification results
 
-- All 9 unit tests pass: `python3 -m unittest tests.test_date_logic -v` → OK
-- CLI commands verified: add, list, remove, export all work correctly
+- **All 18 unit tests pass**: `python3 -m unittest tests.test_date_logic -v` → OK
+  - 9 Hold tests: status (active/expiring soon/expired), to_dict, due parsing, boundaries
+  - 9 Loan tests: status (active/due soon/overdue), to_dict, due parsing, boundaries
+- **CLI commands verified**: add, add-loan, list, remove, export, list --json all work
+- **`python3 -m library_holds_tracker`** works via `__main__.py`
 - JSON storage persists data to `~/.library_holds_tracker.json`
-- CSV export produces valid CSV output
+- CSV export produces valid CSV with type, title, due, status columns
 - No stubs, TODOs, or placeholder content in code
 - MIT LICENSE with exact copyright line: `Copyright (c) 2026 Asdale Dynamics, LLC`
 - README credits Asdale Dynamics, LLC
 - README has Usage section with copy-paste commands
-- Git initialized and committed (commit: f9c8849)
+- No `.github/workflows` files
+- No secrets, API keys, or personal data in files
+- Git initialized and committed (plain messages, no co-author trailers)
 
 ## Known gaps
 
-- No `__main__.py` for direct `python3 -m library_holds_tracker.cli` — works via `python3 -m library_holds_tracker.cli` after adding `__main__` guard (confirmed working)
-- Due date status logic uses `date.today()`, so "expiring soon" (<= 3 days) boundary shifts daily
-- No loan model implemented yet (models.py only has Hold class; cli.py imports Hold only)
-- Storage path is hardcoded to `~/.library_holds_tracker.json` (no configurable path)
-- No config file support
-- No duplicate hold detection
+- No `pyproject.toml` / `setup.py` for `pip install .` — CLI runs via `python3 -m library_holds_tracker` (README notes this)
+- No duplicate hold/loan detection
 - No hold renewal functionality
+- No configurable storage path (hardcoded to `~/.library_holds_tracker.json`)
+- No loan return / check-in command (remove is the only deletion path)
+- Status boundaries use `date.today()`, so "due soon" (<= 3 days) shifts daily

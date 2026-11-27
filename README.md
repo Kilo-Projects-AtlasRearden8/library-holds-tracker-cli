@@ -5,13 +5,22 @@ Data is stored locally as JSON — no keys, no internet required.
 
 Built by **Asdale Dynamics, LLC** — beginner-friendly tools you can trust.
 
+## What it does
+
+Track library holds (books waiting for pickup) and loans (books already checked out)
+with pickup deadlines and due dates. See at a glance what's active, what's expiring
+soon, and what's already overdue. Export everything to CSV for your own records.
+
+Everything stays on your machine. No accounts, no API keys, no network access needed.
+
 ## Features
 
-- Add library holds with pickup deadline dates
-- List all holds with status (active, expiring soon, expired)
-- Remove holds by index
-- Export all holds and loans to CSV
-- Local JSON storage (works entirely offline)
+- **Add holds** — track books you've placed on hold with a pickup deadline
+- **Add loans** — track books you've checked out with a due date
+- **List** — see all holds and loans with their status (active, expiring soon / due soon, expired / overdue)
+- **Remove** — delete a hold or loan by its index number
+- **Export** — save all data to a CSV file for your personal records
+- **Local JSON storage** — works entirely offline, data saved to `~/.library_holds_tracker.json`
 
 ## Requirements
 
@@ -19,48 +28,72 @@ Built by **Asdale Dynamics, LLC** — beginner-friendly tools you can trust.
 
 ## Usage
 
-Install the package:
+Run directly from the source folder:
+
+```bash
+python3 -m library_holds_tracker
+```
+
+Or install as a package:
 
 ```bash
 pip install .
+library-holds-tracker
 ```
 
-Or run directly from the source:
-
-```bash
-python -m library_holds_tracker.cli
-```
+*(The `library-holds-tracker` console script is available after `pip install .` if you add a `pyproject.toml` entry point — for now, running via `python3 -m library_holds_tracker` is the recommended path.)*
 
 ### Add a hold
 
 Track a new hold with its pickup deadline:
 
 ```bash
-python -m library_holds_tracker.cli add "The Massive AI Manual" 2027-02-15
+python3 -m library_holds_tracker add "The Massive AI Manual" 2027-02-15
 ```
 
-### List all holds
+### Add a loan
 
-View all tracked holds and their status:
+Track a book you've already checked out:
 
 ```bash
-python -m library_holds_tracker.cli list
+python3 -m library_holds_tracker add-loan "Python Crash Course" 2027-03-01
 ```
 
-### Remove a hold
+### List all holds and loans
 
-Remove a hold by its index:
+View everything you're tracking with current status:
 
 ```bash
-python -m library_holds_tracker.cli remove 0
+python3 -m library_holds_tracker list
+```
+
+Example output:
+
+```
+0: The Massive AI Manual - 2027-02-15 (expiring soon) [hold]
+1: Python Crash Course - 2027-03-01 (active) [loan]
+```
+
+### Remove an item
+
+Remove a hold or loan by its index number:
+
+```bash
+python3 -m library_holds_tracker remove 0
 ```
 
 ### Export to CSV
 
-Export all holds to a CSV file for your records:
+Export all holds and loans to a CSV file:
 
 ```bash
-python -m library_holds_tracker.cli export holds.csv
+python3 -m library_holds_tracker export holds.csv
+```
+
+### List as JSON
+
+```bash
+python3 -m library_holds_tracker list --json
 ```
 
 ## Running Tests
@@ -68,7 +101,7 @@ python -m library_holds_tracker.cli export holds.csv
 Run the test suite with Python's built-in test runner:
 
 ```bash
-python -m unittest tests.test_date_logic -v
+python3 -m unittest tests.test_date_logic -v
 ```
 
 Or with pytest:
@@ -86,6 +119,15 @@ Data is stored locally in:
 ```
 
 No network access is required. All data stays on your machine.
+
+## About Asdale Dynamics, LLC
+
+Asdale Dynamics, LLC is an Indiana-based company founded by Dylan Asdale, a registered
+nurse turned AI author. The LLC creates beginner-friendly AI education, books, guides,
+and practical tools — explained plain English, step by step, never condescending.
+
+Dylan's book *The Massive AI Manual* and hub site dylanasdale.github.io explain AI
+"like a friend would."
 
 ## License
 
