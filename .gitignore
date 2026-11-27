@@ -1,9 +1,12 @@
-__pycache__/
-*.py[cod]
 *.egg-info/
+*.py[cod]
+*.pyc
 .eggs/
+.env
+.env.*
+.venv/
+__pycache__/
 build/
 dist/
-.env
-.venv/
-venv/
+dist/*.tmp
+venv/node_modules/
